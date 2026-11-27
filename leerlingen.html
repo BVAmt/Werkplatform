@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn song: van idee tot mix</title>
+<style>
+:root{--bg:#f4f6f7;--card:#fff;--ink:#1c2630;--mute:#5d6b78;--line:#d8dee3;--acc:#c8402f;--acc2:#1f7a78;--soft:#e8eef0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141a20;--card:#1d252d;--ink:#e8edf0;--mute:#98a6b2;--line:#34404a;--acc:#ec6b5a;--acc2:#4cb5b2;--soft:#26313a}}
+:root[data-theme=dark]{--bg:#141a20;--card:#1d252d;--ink:#e8edf0;--mute:#98a6b2;--line:#34404a;--acc:#ec6b5a;--acc2:#4cb5b2;--soft:#26313a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;padding-bottom:40px}
+header{max-width:1000px;margin:0 auto;padding:18px 20px 0}
+h1{font-size:22px;margin:0 0 2px}
+header p{margin:0;color:var(--mute);font-size:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap;max-width:1000px;margin:14px auto 0;padding:0 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:9px 12px;font:inherit;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:18px 20px}
+h2{font-size:17px;margin:22px 0 8px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--mute)}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 7px;width:100%}
+textarea{min-height:60px;resize:vertical}
+button.b{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+button.b.p{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--acc2)}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:4px 0}
+.chk input{margin-top:5px}
+.mod h3{margin:0 0 2px;font-size:15px}
+.mod.done{border-left:4px solid var(--acc2)}
+.tag{font-size:12px;background:var(--soft);color:var(--mute);padding:2px 8px;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+.row>div{flex:1 1 140px}
+.mx{overflow-x:auto}
+table{border-collapse:collapse;min-width:100%}
+th,td{border:1px solid var(--line);padding:0;text-align:center;font-size:13px}
+th{background:var(--soft);padding:6px 8px;font-weight:600;white-space:nowrap}
+td button{display:block;width:100%;min-width:56px;height:30px;border:0;background:var(--card);cursor:pointer}
+td button[aria-pressed=true]{background:var(--acc2)}
+.ch{display:inline-block;background:var(--soft);border-radius:4px;padding:3px 9px;margin:2px;font-weight:600;font-variant-numeric:tabular-nums}
+.pr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.pr>div:first-child{flex:1 1 220px}
+.fb{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+</style>
+</head>
+<body>
+<header><h1>Mijn song: van idee tot mix</h1><p>Hier bouw je je eigen song, stap voor stap. Alles wordt automatisch bewaard in deze browser.</p></header>
+<nav id="nav" role="tablist"></nav>
+<main id="main"></main>
+<script>
+const MODS=[
+["Luisteren als producer","Matrix van een lievelingssong",["Kies een song en luister er drie keer actief naar","Noteer structuur en instrumenten in een matrix (tabblad Matrix)","Schrijf op wat jou het meest opvalt aan de opbouw"]],
+["Akkoordenloops en cadenzen","3 loops met verschillende sfeer",["Speel minstens vier progressies in tabblad Akkoorden","Beschrijf de sfeer van elke loop in één zin","Kies je favoriete loop voor je song"]],
+["Hook en refrein","Refrein van 8 maten",["Kies toonsoort, maatsoort en tempo","Bedenk een motief dat herkenbaar is binnen 7 noten","Herhaal het motief 3 keer en varieer de 4de keer","Noteer je refrein in Musescore of Hookpad"]],
+["Tekst en verse","Verse",["Schrijf een tekst voor je verse","Spreek de tekst ritmisch uit over een puls","Zet het ritme om in noten die passen op de akkoorden"]],
+["Pré-chorus, bridge, reharmonisatie","Spanningsboog van de hele song",["Schrijf een pré-chorus die de spanning verhoogt","Reharmoniseer één stuk (omkering, sus of add2)","Controleer of de song een duidelijke spanningsboog heeft"]],
+["Arrangeren","Arrangement per sectie",["Kies per sectie welke instrumenten spelen (Matrix)","Vergelijk een dunne en een volle versie van het refrein","Geef bas, drums en keys elk een duidelijke rol"]],
+["Opnamepraktijk","Eerste opname",["Maak je opstelling (microfoon, interface, DAW)","Doorloop de checklist in tabblad Opnemen","Neem een eerste testopname op zonder clipping"]],
+["Opnemen en programmeren","Complete demo-opname",["Neem de zang op","Neem gitaar of bas op, of programmeer ze","Programmeer of neem de drums op","Kies de beste takes (comping)"]],
+["Mix-basis","Eerste mix",["Stel de balans tussen de sporen in","Gebruik EQ om ruimte te maken per instrument","Gebruik compressie en reverb bewust","Vergelijk je mix met je referentiesong"]],
+["Afwerken en presenteren","Luistersessie en portfolio",["Verwerk de feedback van minstens één klasgenoot","Exporteer je demo","Maak je portfolio af: matrix, demo en een korte reflectie","Presenteer je song in de luistersessie"]]
+];
+const TIPS=[
+"Kies een song met duidelijke onderdelen. Tel de maten per onderdeel. Luister één keer alleen naar de bas en één keer alleen naar de drums. Voorbeeld uit de les: Back to Black van Amy Winehouse (steeds dezelfde vier akkoorden, daarom een boeiende opbouw nodig).",
+"Speel elke loop in dezelfde toonsoort en vergelijk de sfeer. Let op welke loops opgelost voelen en welke open blijven.",
+"Begin bij je titel: zeg hem op de beat en laat de tonica op het kernwoord vallen. Hou de melodie super-simpel. Voorbeeld ter illustratie: Time after Time van Cyndi Lauper.",
+"Tel de lettergrepen: meestal ongeveer vier per maat. Gebruik eerst akkoordnoten, probeer later één spanningsnoot.",
+"Vaak is een pré-chorus een extra akkoord of een andere groove. Probeer de terts van een akkoord in de bas (omkering) voor extra emotie.",
+"Hoe meer stemmen tegelijk, hoe voller het klinkt. Zet de dunste versie in de verse en de volste in de laatste chorus.",
+"Bij clipping: zet de gain lager, niet het volume van je koptelefoon. Neem altijd eerst een korte test op.",
+"Neem meerdere takes op en kies de beste delen. Een goede performance is belangrijker dan perfecte stemming achteraf.",
+"Verander één ding tegelijk en luister ertussen. Vergelijk regelmatig met je referentiesong op hetzelfde volume.",
+"Presenteren: vertel in drie zinnen wat je wilde bereiken, speel de song, benoem één keuze waar je trots op bent."
+];
+const CONFIG={mail:""}; /* docent: vul hier je e-mailadres in als leerlingen hun voortgang willen mailen */
+const OPN=["Microfoon is juist geplaatst (afstand en hoek)","Ingangsniveau staat zo dat de piek ruim onder clipping blijft","Latency is laag genoeg om comfortabel te spelen","Koptelefoon staat niet te luid (geen uitlekken in de microfoon)","De ruimte is zo rustig mogelijk (ramen, ventilatie, gsm)","Spoor is juist benoemd en op de juiste ingang aangesloten","Je hebt een testopname beluisterd vóór de echte take","Je hebt na elke take opgeslagen"];
+const PROG=[
+["Pop (I V vi IV)",[[0,""],[7,""],[9,"m"],[5,""]],"Vloeiend en bekend; de meest gebruikte loop in pop."],
+["Doowop (I vi IV V)",[[0,""],[9,"m"],[5,""],[7,""]],"Nostalgisch, jaren 50 en 60."],
+["Halo (I ii vi IV)",[[0,""],[2,"m"],[9,"m"],[5,""]],"Dromerig en emotioneel."],
+["Rock (I IV V IV)",[[0,""],[5,""],[7,""],[5,""]],"Recht voor de raap, rock en folk."],
+["She Loves You (I VI iii V)",[[0,""],[9,""],[4,"m"],[7,""]],"Energiek; het majeur VI-akkoord is een secundaire dominant."],
+["Andalusisch (vi V IV III)",[[9,"m"],[7,""],[5,""],[4,""]],"Flamenco, donker en dramatisch."],
+["ii V I",[[2,"m"],[7,""],[0,""]],"De klassieke jazz-cadens: spanning en rust."],
+["Plagaal (IV I)",[[5,""],[0,""]],"Zachte afsluiting, de amen-cadens."],
+["Authentiek (V I)",[[7,""],[0,""]],"Sterke afsluiting."]
+];
+const KEYS=["C","G","D","A","E","B","F#","F","Bb","Eb","Ab","Db"];
+const SH=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], FL=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const FLATKEYS=["F","Bb","Eb","Ab","Db"];
+const TABS=[["song","Mijn song"],["taken","Opdrachten"],["matrix","Matrix"],["akk","Akkoorden"],["opn","Opnemen"],["fb","Feedback"]];
+
+const KEY="leerling-songproject-v1";
+let mem=null;
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return mem||{}}
+let S=load();
+S.info=S.info||{naam:"",titel:"",toon:"",maat:"4/4",tempo:"",stijl:"",ref:"",idee:""};
+S.t=S.t||MODS.map(m=>m[2].map(()=>false));
+S.links=S.links||MODS.map(()=>"");
+S.mx=S.mx||{cols:["Intro","Verse","Pré","Chorus","Verse","Chorus","Bridge","Chorus"],rows:["Zang","Drums","Bas","Gitaar","Keys"],on:{}};
+S.opn=S.opn||OPN.map(()=>false);
+S.fb=S.fb||[];
+S.tab=S.tab||"song";S.key=S.key||"C";
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function view(){
+ $("#nav").innerHTML=TABS.map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join("");
+ $("#main").innerHTML={song:vSong,taken:vTaken,matrix:vMatrix,akk:vAkk,opn:vOpn,fb:vFb}[S.tab]()+
+ `<div class="tools"><button class="b" data-act="export">Exporteer mijn project</button><button class="b" data-act="import">Importeer project</button><button class="b p" data-act="share">Deel mijn voortgang met mijn docent</button><button class="b" data-act="print">Afdrukken of opslaan als pdf</button></div><p class="mute">Je werk staat alleen in deze browser. Exporteer regelmatig een back-up.</p>`;
+}
+function pct(){const all=S.t.flat();return all.length?Math.round(all.filter(Boolean).length/all.length*100):0}
+function vSong(){
+ const f=(k,l,ph="")=>`<div><label for="i_${k}">${l}</label><input type="text" id="i_${k}" data-info="${k}" value="${esc(S.info[k])}" placeholder="${ph}"></div>`;
+ return `<div class="card"><div class="row">${f("naam","Mijn naam")}${f("titel","Titel van mijn song")}</div>
+ <div class="row">${f("toon","Toonsoort of modus","bv. G majeur")}${f("maat","Maatsoort")}${f("tempo","Tempo (bpm)")}${f("stijl","Stijl")}</div>
+ <div class="row">${f("ref","Referentiesong (waar wil ik naartoe klinken?)")}</div>
+ <label for="i_idee">Waar gaat mijn song over? Wat wil ik dat de luisteraar voelt?</label><textarea id="i_idee" data-info="idee">${esc(S.info.idee)}</textarea></div>
+ <div class="card"><b>Mijn voortgang: ${pct()}%</b><div class="bar"><i style="width:${pct()}%"></i></div><span class="mute">Vink opdrachten af in het tabblad Opdrachten.</span></div>
+ <h2>Hulpmiddelen</h2><div class="card"><ul><li><a href="https://www.hooktheory.com/hookpad/app" target="_blank" rel="noopener">Hookpad</a>: melodie, ritme, toonsoort en tempo uitproberen</li><li><a href="https://www.soundtrap.com" target="_blank" rel="noopener">Soundtrap</a>: opnemen en arrangeren online</li><li><a href="https://musescore.com/dashboard" target="_blank" rel="noopener">MuseScore</a>: je muziek noteren (gratis)</li></ul></div>`}
+function vTaken(){
+ return `<p class="mute">Elke module levert iets hoorbaars op. Plak bij elke module een link naar je bestand (OneDrive, Soundtrap, Musescore, ...).</p>`+MODS.map((m,i)=>{
+  const d=S.t[i].filter(Boolean).length,full=d===m[2].length;
+  return `<div class="card mod ${full?"done":""}"><h3>Module ${i+1}: ${m[0]} <span class="tag">${d}/${m[2].length}</span></h3><div class="mute">Opbrengst: ${m[1]}</div>
+  ${m[2].map((t,j)=>`<label class="chk" style="color:var(--ink);font-size:15px"><input type="checkbox" data-t="${i},${j}"${S.t[i][j]?" checked":""}><span>${t}</span></label>`).join("")}
+  <details><summary>Luistertips en hulp</summary><p class="mute">${TIPS[i]}</p></details><label for="l${i}">Link naar mijn werk</label><input type="text" id="l${i}" data-link="${i}" value="${esc(S.links[i])}" placeholder="https://"></div>`}).join("")}
+function vMatrix(){
+ const m=S.mx;
+ return `<p class="mute">Een song matrix is een blauwdruk: bovenaan de onderdelen, links de instrumenten. Klik een vakje aan als dat instrument speelt. Gebruik ze voor een song die je ontleedt of voor je eigen arrangement.</p>
+ <div class="mx"><table><tr><th></th>${m.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>
+ ${m.rows.map((r,i)=>`<tr><th>${esc(r)}</th>${m.cols.map((c,j)=>`<td><button data-mx="${i},${j}" aria-pressed="${!!m.on[i+","+j]}" aria-label="${esc(r)} in ${esc(c)}"></button></td>`).join("")}</tr>`).join("")}</table></div>
+ <div class="row" style="margin-top:12px"><div><label for="nc">Nieuw onderdeel</label><input type="text" id="nc" placeholder="bv. Outro"></div><button class="b" data-act="addc">Onderdeel toevoegen</button><button class="b" data-act="delc">Laatste onderdeel verwijderen</button></div>
+ <div class="row"><div><label for="nr">Nieuw instrument</label><input type="text" id="nr" placeholder="bv. Strings"></div><button class="b" data-act="addr">Instrument toevoegen</button><button class="b" data-act="delr">Laatste instrument verwijderen</button></div>`}
+function names(k){const a=FLATKEYS.includes(k)?FL:SH,r=a.indexOf(k.replace("#","#"));return[a,SH.indexOf(k)>=0?SH.indexOf(k):FL.indexOf(k)]}
+function chords(p){const[a,r]=names(S.key);return p.map(c=>a[(r+c[0])%12]+c[1])}
+function vAkk(){
+ return `<p class="mute">Kies een toonsoort, bekijk de akkoorden en speel ze af. Luister naar de sfeer en vergelijk.</p>
+ <div class="row"><div style="max-width:160px"><label for="ky">Toonsoort (majeur)</label><select id="ky" data-key="1">${KEYS.map(k=>`<option${k===S.key?" selected":""}>${k}</option>`).join("")}</select></div></div>
+ ${PROG.map((p,i)=>`<div class="pr"><div><b>${p[0]}</b><div class="mute">${p[2]}</div></div><div>${chords(p[1]).map(c=>`<span class="ch">${c}</span>`).join("")}</div><button class="b p" data-play="${i}">Afspelen</button></div>`).join("")}`}
+let ctx;
+function play(i){
+ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+ const[a,r]=names(S.key);let t=ctx.currentTime+.05;
+ PROG[i][1].forEach(c=>{
+  const root=48+((r+c[0])%12),iv=c[1]==="m"?[0,3,7]:[0,4,7];
+  iv.forEach(n=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=440*Math.pow(2,(root+n-69)/12);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+1.15)});
+  t+=1.1});
+}
+function vOpn(){
+ const d=S.opn.filter(Boolean).length;
+ return `<p class="mute">Loop deze checklist door vóór elke opnamesessie.</p><div class="card"><b>${d} van ${OPN.length} klaar</b><div class="bar"><i style="width:${d/OPN.length*100}%"></i></div>
+ ${OPN.map((o,i)=>`<label class="chk" style="color:var(--ink);font-size:15px"><input type="checkbox" data-opn="${i}"${S.opn[i]?" checked":""}><span>${o}</span></label>`).join("")}</div>
+ <button class="b" data-act="resetopn">Checklist leegmaken voor een nieuwe sessie</button>`}
+function vFb(){
+ const f=(k,l)=>`<label for="f_${k}">${l}</label><textarea id="f_${k}" style="min-height:44px"></textarea>`;
+ return `<p class="mute">Geef feedback in drie stappen: wat werkt goed, welke vraag heb je, welke suggestie heb je. Hou het concreet (noem een maat of een moment).</p>
+ <div class="card"><div class="row"><div><label for="f_wie">Voor wie (naam of songtitel)</label><input type="text" id="f_wie"></div></div>
+ ${f("sterk","Een sterk punt")}${f("vraag","Een vraag")}${f("sugg","Een suggestie")}<p><button class="b p" data-act="addfb">Feedback bewaren</button></p></div>
+ <h2>Mijn feedbacklogboek (${S.fb.length})</h2>${S.fb.length?S.fb.map((x,i)=>`<div class="fb"><b>${esc(x.wie||"Zonder naam")}</b> <span class="mute">${esc(x.d)}</span><br>Sterk punt: ${esc(x.sterk)}<br>Vraag: ${esc(x.vraag)}<br>Suggestie: ${esc(x.sugg)}<br><button class="b" data-delfb="${i}">Verwijderen</button></div>`).join(""):`<p class="mute">Nog geen feedback bewaard. Vul het formulier hierboven in na een luistersessie.</p>`}`}
+
+document.addEventListener("click",e=>{
+ const g=s=>e.target.closest(s);
+ let x;
+ if(x=g("[data-tab]")){S.tab=x.dataset.tab;save();view();return}
+ if(x=g("[data-mx]")){const k=x.dataset.mx;S.mx.on[k]=!S.mx.on[k];save();x.setAttribute("aria-pressed",!!S.mx.on[k]);return}
+ if(x=g("[data-play]")){play(+x.dataset.play);return}
+ if(x=g("[data-delfb]")){S.fb.splice(+x.dataset.delfb,1);save();view();return}
+ if(!(x=g("[data-act]")))return;
+ const a=x.dataset.act,m=S.mx,v=id=>{const el=$("#"+id);return el?el.value.trim():""};
+ if(a==="addc"&&v("nc")){m.cols.push(v("nc"))}
+ else if(a==="addr"&&v("nr")){m.rows.push(v("nr"))}
+ else if(a==="delc"&&m.cols.length>1){const c=m.cols.length-1;m.cols.pop();Object.keys(m.on).forEach(k=>{if(+k.split(",")[1]===c)delete m.on[k]})}
+ else if(a==="delr"&&m.rows.length>1){const r=m.rows.length-1;m.rows.pop();Object.keys(m.on).forEach(k=>{if(+k.split(",")[0]===r)delete m.on[k]})}
+ else if(a==="resetopn"){S.opn=OPN.map(()=>false)}
+ else if(a==="addfb"){const o={wie:v("f_wie"),sterk:v("f_sterk"),vraag:v("f_vraag"),sugg:v("f_sugg"),d:new Date().toLocaleDateString("nl-BE")};if(!(o.sterk||o.vraag||o.sugg)){alert("Vul minstens één van de drie velden in.");return}S.fb.unshift(o)}
+ else if(a==="export"){const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="mijn-songproject.json";l.click();return}
+ else if(a==="import"){const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));save();view()}catch(z){alert("Dit bestand kon niet gelezen worden. Kies een .json-bestand dat je eerder exporteerde.")}};r.readAsText(f.files[0])};f.click();return}
+ else if(a==="share"){const i=S.info;let t="Voortgang van "+(i.naam||"(naam)")+" - song: "+(i.titel||"(titel)")+" - totaal "+pct()+"%\n";MODS.forEach((m,k)=>{t+="Module "+(k+1)+" ("+m[0]+"): "+S.t[k].filter(Boolean).length+"/"+m[2].length+(S.links[k]?" - "+S.links[k]:"")+"\n"});
+  const ok=()=>{alert("De samenvatting is gekopieerd. Plak ze in een bericht aan je docent."+(CONFIG.mail?"":" Of exporteer je project en lever het .json-bestand in."));if(CONFIG.mail)location.href="mailto:"+CONFIG.mail+"?subject="+encodeURIComponent("Voortgang "+(i.naam||""))+"&body="+encodeURIComponent(t)};
+  try{navigator.clipboard.writeText(t).then(ok,()=>prompt("Kopieer deze tekst:",t))}catch(z){prompt("Kopieer deze tekst:",t)}return}
+ else if(a==="print"){window.print();return}
+ else return;
+ save();view();
+});
+document.addEventListener("input",e=>{const d=e.target.dataset;
+ if(d.info){S.info[d.info]=e.target.value;save()}
+ else if(d.link!==undefined){S.links[d.link]=e.target.value;save()}
+});
+document.addEventListener("change",e=>{const d=e.target.dataset;
+ if(d.t){const[i,j]=d.t.split(",");S.t[i][j]=e.target.checked}
+ else if(d.opn!==undefined){S.opn[d.opn]=e.target.checked}
+ else if(d.key){S.key=e.target.value}
+ else return;
+ save();view();
+});
+view();
+</script>
+</body>
+</html>
